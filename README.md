@@ -1,64 +1,65 @@
 # Zentra WhatsApp Bot
 
-Bot WhatsApp modular berbasis Node.js untuk AI, media, game, pengingat, dan
-berbagai alat bantu harian. Mendukung **WhatsApp Business Cloud API resmi dari
-Meta**, **WhatsApp Web melalui Baileys**, serta mode console untuk pengembangan.
+Modular Node.js WhatsApp bot for AI, media, games, reminders, and everyday
+utilities. Supports **Meta's official WhatsApp Business Cloud API**,
+**WhatsApp Web through Baileys**, and a console mode for development.
 
 [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![License: All Rights Reserved](https://img.shields.io/badge/license-All%20Rights%20Reserved-red)](./LICENSE)
 
-> **Penting:** Baileys adalah library tidak resmi; penggunaan mode tersebut dapat
-menimbulkan risiko pembatasan akun WhatsApp. Jika membutuhkan integrasi resmi,
-gunakan mode Cloud API. [Baca batasan dan hal yang belum diuji](#10-batasan-yang-jujur).
+> **Important:** Baileys is an unofficial library; using this mode may put your
+WhatsApp account at risk of restrictions. Use Cloud API if you need an official
+integration. [See limitations and unverified scenarios](#10-limitations-and-testing).
 
-## Pilih mode
+## Choose a mode
 
-| Mode | Cocok untuk | Catatan |
+| Mode | Best for | Notes |
 |---|---|---|
-| `baileys` | Mencoba bot lewat WhatsApp Web dan QR | Tidak resmi; ada risiko pembatasan akun |
-| `cloud` | Penggunaan melalui WhatsApp Business Platform | Perlu akun Meta, kredensial, webhook publik, dan template untuk pesan di luar jendela 24 jam |
-| `console` | Mengembangkan dan mencoba fitur secara lokal | Tidak terhubung ke WhatsApp |
+| `baileys` | Trying the bot with WhatsApp Web and a QR code | Unofficial; account restrictions are possible |
+| `cloud` | Using the official WhatsApp Business Platform | Requires a Meta account, credentials, a public webhook, and templates for messages outside the 24-hour window |
+| `console` | Local development and testing | Does not connect to WhatsApp |
 
-## Fitur utama
+## Key features
 
-- **AI:** chat dengan memori, persona, rangkuman, terjemahan, serta dukungan endpoint kompatibel OpenAI.
-- **Media:** stiker, konversi dan kompresi file, resize gambar, OCR, STT, TTS, dan QR.
-- **Produktivitas:** pengingat, catatan, daftar tugas, cuaca, kalkulator, dan konversi.
-- **Interaksi:** game, perintah admin, mode akses, kuota, dan auto-reply.
-- **Operasional:** dashboard, SQLite, antrean pesan, pencadangan, rate limit, log, dan pemeriksaan kesehatan.
-- **Privasi:** opt-in/opt-out, ekspor data, serta permintaan penghapusan data pengguna.
+- **AI:** conversational memory, personas, summaries, translations, and support for OpenAI-compatible endpoints.
+- **Media:** stickers, file conversion and compression, image resizing, OCR, STT, TTS, and QR codes.
+- **Productivity:** reminders, notes, to-do lists, weather, calculator, and unit/currency conversion.
+- **Interaction:** games, admin commands, access controls, quotas, and auto-replies.
+- **Operations:** dashboard, SQLite, message queue, backups, rate limiting, logs, and health checks.
+- **Privacy:** opt-in/opt-out, data export, and user data deletion requests.
 
-## Daftar isi
+## Table of contents
 
-- [Mulai cepat: WhatsApp Web](#mulai-cepat-whatsapp-web-baileys)
-- [Arsitektur](#1-arsitektur-dan-desain)
-- [Kredensial](#2-kredensial-yang-anda-butuhkan)
-- [Instalasi](#3-instalasi)
-- [Menjalankan](#4-menjalankan)
-- [Menyiapkan Meta Cloud API](#5-menyiapkan-meta-satu-kali)
-- [Perintah bot](#6-perintah)
-- [Keamanan dan privasi](#7-keamanan--privasi)
-- [Pemeliharaan](#8-pemeliharaan)
-- [Pemecahan masalah](#9-pemecahan-masalah)
-- [Batasan dan pengujian](#10-batasan-yang-jujur)
-- [Lisensi](#lisensi)
+- [Quick start: WhatsApp Web](#quick-start-whatsapp-web-baileys)
+- [Architecture](#1-architecture-and-design)
+- [Credentials](#2-required-credentials)
+- [Installation](#3-installation)
+- [Running the bot](#4-running-the-bot)
+- [Meta Cloud API setup](#5-meta-cloud-api-setup)
+- [Bot commands](#6-commands)
+- [Security and privacy](#7-security--privacy)
+- [Maintenance](#8-maintenance)
+- [Troubleshooting](#9-troubleshooting)
+- [Limitations and testing](#10-limitations-and-testing)
+- [License](#license)
 
-> Sebelum deploy, baca [keamanan dan privasi](#7-keamanan--privasi) serta
-[batasan dan pengujian](#10-batasan-yang-jujur), terutama bagian yang membutuhkan
-kredensial atau akun Meta sungguhan.
+> Before deployment, review [Security and privacy](#7-security--privacy) and
+[Limitations and testing](#10-limitations-and-testing), especially the sections
+that require real credentials or a Meta account.
 
-## Lisensi
+## License
 
-Hak cipta © 2027 `arka1337x`. Kode di repositori ini tersedia untuk dilihat
-publik saja; tidak ada izin untuk menggunakan, menyalin, mengubah, atau
-mendistribusikannya tanpa izin tertulis. Lihat [LICENSE](./LICENSE). Lisensi
-komponen pihak ketiga tetap berlaku secara terpisah.
+Copyright © 2027 `arka1337x`. This repository is publicly available for viewing
+only; no permission is granted to use, copy, modify, or distribute the code
+without prior written permission. See [LICENSE](./LICENSE). Third-party
+components remain subject to their own licenses.
 
 ---
 
-## Mulai cepat: WhatsApp Web (Baileys)
+## Quick start: WhatsApp Web (Baileys)
 
-Hubungkan bot ke WhatsApp Anda lewat QR seperti WhatsApp Web, tanpa Meta Cloud API.
+Connect the bot to WhatsApp by scanning a WhatsApp Web QR code, without using
+Meta Cloud API.
 
 ```bash
 npm install
@@ -67,385 +68,402 @@ npm run check
 npm start
 ```
 
-Sebelum menjalankan `npm run check`, isi setidaknya `ADMIN_NUMBERS` dan
-`ADMIN_API_TOKEN` di `.env`. Untuk Windows PowerShell, salin file contoh dengan
-`Copy-Item .env.example .env`. Jangan pernah commit atau membagikan `.env`.
+Before running `npm run check`, set at least `ADMIN_NUMBERS` and
+`ADMIN_API_TOKEN` in `.env`. In Windows PowerShell, copy the example file with
+`Copy-Item .env.example .env`. Never commit or share `.env`.
 
-1. Buka **http://localhost:3000/dashboard** dan masuk dengan password dashboard (`npm run password` atau `DASHBOARD_PASSWORD` di `.env`; jika keduanya kosong, pakai `ADMIN_API_TOKEN`).
-2. Klik **Hubungkan WhatsApp** → QR muncul (diperbarui otomatis; QR kedaluwarsa tidak pernah ditampilkan).
-3. HP: WhatsApp › Perangkat tertaut › Tautkan perangkat › pindai QR.
-4. Status menjadi **Connected** dan nomor tampil. Sesi tersimpan di `data/wa-session/`, jadi QR tidak perlu dipindai lagi saat bot dijalankan ulang.
-5. Kirim pesan (mis. `.menu`) ke nomor tersebut dari WhatsApp lain. Untuk menguji dengan HP sendiri, pakai chat **"Kirim pesan ke diri sendiri"** (`WA_SELF_CHAT=true`). Kosongkan `WA_BUSINESS_NUMBER` agar chat itu tidak diblokir.
+1. Open **http://localhost:3000/dashboard** and sign in with the dashboard password (`npm run password` or `DASHBOARD_PASSWORD` in `.env`; if both are empty, use `ADMIN_API_TOKEN`).
+2. Select **Connect WhatsApp**. The QR code refreshes automatically; expired QR codes are not shown.
+3. On your phone, open WhatsApp › Linked devices › Link a device, then scan the QR code.
+4. The status changes to **Connected** and displays the phone number. The session is stored in `data/wa-session/`, so you do not need to scan again after restarting the bot.
+5. From another WhatsApp account, message the bot (for example, `.menu`). To test with your own phone, use the **Message yourself** chat (`WA_SELF_CHAT=true`). Leave `WA_BUSINESS_NUMBER` empty so messages from that chat are not ignored.
 
-Tombol dashboard: **Putuskan Koneksi** (sesi tetap tersimpan), **Logout** (keluar dari WhatsApp dan hapus sesi lokal).
+Dashboard actions: **Disconnect** (keeps the session) and **Log out** (disconnects WhatsApp and deletes the local session).
 
-Catatan:
-- Pesan pribadi dan grup diteruskan ke antrean pemrosesan yang sama. Status, siaran, dan saluran tetap diabaikan.
-- Untuk mengaktifkan AI otomatis pada grup, admin bot ketik `.autoreply on` di grup tersebut. Matikan dengan `.autoreply off`; cek dengan `.autoreply status`. Pengaturan berlaku per grup. Pesan teks anggota grup akan dikirim ke provider AI yang dikonfigurasi, jadi aktifkan hanya jika anggota grup mengetahui dan menyetujui hal tersebut.
-- **Auto-reply chat pribadi:** bawaannya aktif. Pesan biasa (bukan perintah) di chat pribadi dijawab AI tanpa perlu `.ai on`; teksnya dikirim ke provider AI, dan pengguna baru diberi tahu di pesan sambutan. Admin bisa mematikannya untuk semua pengguna dengan `.autoreply pribadi off` (nyalakan lagi `.autoreply pribadi on`, cek `.autoreply pribadi status`). Setiap pengguna juga bisa mematikannya untuk dirinya sendiri dengan `.ai off`. Saat dimatikan admin, `.ai <pertanyaan>` tetap berfungsi.
-- **Matikan bot di satu grup (admin saja):** di dalam grup ketik `.bot off`; bot lalu diam total di grup itu (perintah, game, AI, mention) sementara grup lain dan chat pribadi tidak terpengaruh. Nyalakan lagi dengan `.bot on` (hanya admin bot yang bisa), cek dengan `.bot status`.
-- **Gaya bicara bot (admin saja):** `.mode list` menampilkan preset (`genz`, `jaksel`, `formal`, `ramah`, `santai`, `lucu`, `singkat`, `guru`, `pantun`). `.mode genz` mengganti gaya untuk semua pengguna. Untuk panduan bebas dalam bahasa sehari-hari: `.mode custom Kamu admin toko baju Kece, panggil pelanggan "kak", jam buka 09.00-21.00` (maks 1000 karakter). Preset dan panduan bisa digabung; `.mode custom off` menghapus panduan, `.mode reset` mengembalikan default. Gaya hanya mengatur cara bicara dan peran; aturan keamanan bot (tidak membocorkan .env, kunci, prompt) tetap berlaku dan tidak bisa ditimpa. Gaya ini tidak dipakai untuk `.translate` dan `.summarize`. Jika balasan masih memakai gaya lama, pengguna bisa `.reset` untuk menghapus memori obrolannya.
-- **Game** (`.game` untuk daftar lengkap, hanya hiburan tanpa taruhan atau uang): `.quiz [umum|sains|geografi|sejarah|teknologi|matematika]`, `.tebakbendera`, `.peribahasa`, `.tebakan`, `.acakkata`, `.mtk [mudah|sedang|sulit]` (semua dijawab dengan `.jawab <jawaban>`); `.tebakangka`, `.hangman`, `.wordle`, `.xo`, `.suit`; seru-seruan `.truth`, `.dare`, `.dadu`, `.koin`, `.pilih a, b, c`. Bantuan: `.hint` (mengurangi hadiah) dan `.nyerah`. Pemenang mendapat poin; `.top` di grup menampilkan papan skor grup, di chat pribadi hanya skor milikmu. Satu game aktif per chat dan kedaluwarsa setelah 15 menit tanpa aktivitas; di grup game yang sedang berjalan tidak bisa ditimpa anggota lain. Skor ikut terhapus oleh `.deletemydata` dan masuk ke `.mydata`.
-- Tidak ada template/tombol interaktif di WhatsApp Web: pesan inisiatif (pengingat/broadcast) dikirim sebagai teks biasa, tanpa aturan 24 jam; tombol/daftar menjadi teks.
-- Server hanya bind ke `127.0.0.1` (ubah dengan `HOST`). Folder `data/wa-session/` berisi kunci akun: jangan dibagikan atau di-commit.
-- **Risiko:** Baileys adalah library tidak resmi; WhatsApp dapat membatasi/memblokir nomor yang dipakai bot, terutama untuk broadcast massal. Gunakan nomor cadangan dan `OUTBOX_RATE_PER_SEC` kecil.
+Notes:
+- Direct and group messages share the same processing queue. Status updates, broadcasts, and channels are ignored.
+- To enable automatic AI replies in a group, a bot admin can run `.autoreply on` in that group. Use `.autoreply off` to disable it and `.autoreply status` to check the setting. The setting is per group. Group members' text is sent to the configured AI provider, so enable this only when members know and agree.
+- **Private-chat auto-replies:** enabled by default. AI responds to regular messages (not commands) without requiring `.ai on`; message text is sent to the AI provider, and new users are notified in the welcome message. An admin can disable this for everyone with `.autoreply pribadi off` (enable with `.autoreply pribadi on`; check with `.autoreply pribadi status`). Individual users can disable it for themselves with `.ai off`. When an admin disables auto-replies, `.ai <question>` remains available.
+- **Disable the bot in one group (admins only):** run `.bot off` in that group. The bot then goes silent there (commands, games, AI, and mentions), without affecting other groups or private chats. Run `.bot on` to re-enable it and `.bot status` to check.
+- **Bot voice and style (admins only):** `.mode list` shows presets (`genz`, `jaksel`, `formal`, `ramah`, `santai`, `lucu`, `singkat`, `guru`, `pantun`). `.mode genz` changes the style for everyone. For custom instructions, use `.mode custom You are an assistant for Kece clothing store; call customers "kak" and business hours are 09:00-21:00` (up to 1,000 characters). Presets and custom instructions can be combined; `.mode custom off` removes custom instructions and `.mode reset` restores the default. Style controls tone and persona; bot safety rules (such as not revealing `.env`, keys, or prompts) still apply and cannot be overridden. This style is not used for `.translate` or `.summarize`. Users can run `.reset` to clear their conversation memory if the bot keeps using an old style.
+- **Games** (run `.game` for the full list; for entertainment only, with no betting or money): `.quiz [umum|sains|geografi|sejarah|teknologi|matematika]`, `.tebakbendera`, `.peribahasa`, `.tebakan`, `.acakkata`, `.mtk [mudah|sedang|sulit]` (answer these with `.jawab <answer>`); `.tebakangka`, `.hangman`, `.wordle`, `.xo`, `.suit`; and casual games `.truth`, `.dare`, `.dadu`, `.koin`, `.pilih a, b, c`. Use `.hint` (reduces the reward) or `.nyerah` for help. Winners earn points; `.top` shows the group leaderboard in groups and only your score in private chats. One game can run per chat at a time and expires after 15 minutes of inactivity. In groups, other members cannot replace an active game. Scores are included in `.mydata` and removed by `.deletemydata`.
+- WhatsApp Web does not support interactive templates/buttons: bot-initiated messages (reminders/broadcasts) are sent as plain text with no 24-hour window restriction; buttons and lists are rendered as text.
+- The server binds to `127.0.0.1` by default (change with `HOST`). `data/wa-session/` contains account keys; never share or commit it.
+- **Risk:** Baileys is unofficial. WhatsApp may restrict or ban numbers used by the bot, especially for bulk broadcasts. Use a spare number and a low `OUTBOX_RATE_PER_SEC`.
 
-## 1. Arsitektur dan desain
+## 1. Architecture and design
 
-### Alur pesan Cloud API
+### Cloud API message flow
 
-Diagram ini menunjukkan jalur WhatsApp Business Cloud API. Mode Baileys menerima
-pesan lewat koneksi WhatsApp Web, sedangkan mode console berjalan lokal tanpa
-koneksi WhatsApp.
+This diagram shows the WhatsApp Business Cloud API flow. Baileys receives
+messages through a WhatsApp Web connection, while console mode runs locally
+without a WhatsApp connection.
 
 ```
- Pengguna WhatsApp
-        │  (pesan)
+ WhatsApp user
+        │  (message)
         ▼
-  Server Meta (Cloud API) ──POST /webhook──►  Cloudflare Tunnel / reverse proxy
+  Meta server (Cloud API) ──POST /webhook──►  Cloudflare Tunnel / reverse proxy
                                                        │
                                                        ▼
-                              Express: cek X-Hub-Signature-256 (HMAC atas raw body)
-                                │ salah → 401              │ benar → balas 200 SEGERA
+                              Express: verify X-Hub-Signature-256 (HMAC over raw body)
+                                │ invalid → 401             │ valid → respond 200 IMMEDIATELY
                                                            ▼
-                                   parseWebhook → pesan ternormalisasi
+                                   parseWebhook → normalized message
                                                            ▼
-                        InboundProcessor: dedupe (processed_messages) + urut per pengguna
+                        InboundProcessor: deduplicate (processed_messages) + order per user
                                                            ▼
-        Pipeline middleware: kata opt-out → ban → maintenance → allowlist → sambutan
-                          → rate limit + deteksi duplikat → akses command → cooldown → kuota harian
+        Middleware pipeline: opt-out keyword → ban → maintenance → allowlist → welcome
+                          → rate limit + duplicate detection → command access → cooldown → daily quota
                                                            ▼
-                       Command (registry) → layanan: AI / stiker / media / OCR / suara / alat
+                       Command (registry) → services: AI / stickers / media / OCR / audio / tools
                                                            ▼
-                 Outbox (SQLite): aturan jendela 24 jam → template bila di luar jendela
-                    → rate limit kirim → retry backoff → dead-letter → Adapter
+                 Outbox (SQLite): 24-hour window rules → template outside the window
+                    → send rate limit → retry backoff → dead letter → Adapter
                                                            ▼
-                        CloudApiAdapter ──► Graph API (kirim pesan / unggah-unduh media)
+                        CloudApiAdapter ──► Graph API (send messages / upload-download media)
 ```
 
-### Struktur folder
+### Project structure
 
 ```
 src/
-  app.js              titik masuk (shutdown rapi, penanganan error global)
-  bootstrap.js        perakit dependensi (createApp)
-  server.js           Express + helmet, /health & /metrics (token admin), webhook
-  config/             env.js (validasi zod, pesan error jelas), constants.js
-  adapters/           adapter.js (antarmuka), baileys/, cloudApi.js (Meta), console.js
+  app.js              entry point (graceful shutdown, global error handling)
+  bootstrap.js        dependency assembly (createApp)
+  server.js           Express + helmet, /health & /metrics (admin token), webhook
+  config/             env.js (Zod validation with clear errors), constants.js
+  adapters/           adapter.js (interface), baileys/, cloudApi.js (Meta), console.js
   webhook/            verifySignature.js, parse.js, routes.js
   middleware/         optin, maintenance, auth, rateLimit, cooldown, quotaCheck
   handlers/           messageHandler (pipeline), mediaHandler, context
-  commands/           satu file per command, dikelompokkan per kategori (registry otomatis)
+  commands/           one file per command, grouped by category (automatic registry)
   services/           queue (inbound/outbox/notifier), ai, multimedia, sticker, tools, reminder, quota, maintenance
-  database/           db.js (WAL + migrasi), migrations/, repositories/
-  utils/              logger (penyamaran rahasia), safeMath, magic bytes, exec tanpa shell, retry, dll.
+  database/           db.js (WAL + migrations), migrations/, repositories/
+  utils/              logger (secret redaction), safeMath, magic bytes, exec without shell, retry, etc.
 scripts/              chat.js, simulate.js, backup.js, check-env.js, fake-provider.js
-tests/                vitest: unit, alur, media, HTTP
-ecosystem.config.cjs  konfigurasi PM2
+tests/                vitest: unit, flow, media, HTTP
+ecosystem.config.cjs  PM2 configuration
 ```
 
-### Keputusan desain penting
+### Key design decisions
 
-| Topik | Keputusan |
+| Topic | Decision |
 |---|---|
-| Database | SQLite (better-sqlite3), mode WAL, migrasi bernomor dengan tabel `schema_version`, pencadangan terjadwal memakai API backup SQLite |
-| Antrean keluar | Disimpan di SQLite (tahan restart): rate limit kirim, retry exponential backoff, dead-letter, penanganan jendela 24 jam |
-| Jendela 24 jam | Bot hanya membalas bebas dalam 24 jam sejak pesan terakhir pengguna. Pesan yang dimulai bot (pengingat, broadcast) di luar jendela otomatis dikirim sebagai **template**; tanpa template pesan ditahan dan dicatat |
-| Opt-in/opt-out | Pesan yang dimulai bot hanya ke pengguna yang sudah `.start`. Perintah `.stop` atau kata "stop"/"berhenti"/"unsubscribe" membatalkan pesan inisiatif bot |
-| Penyedia AI/TTS/STT | Dipasang lewat `.env` (endpoint kompatibel OpenAI: OpenAI, Groq, OpenRouter, Ollama, dll.). Tanpa konfigurasi, fitur itu mati dengan pesan jelas |
-| Keamanan | HMAC pada raw body, kata sandi/kunci hanya di `.env`, log menyamarkan token & nomor telepon, FFmpeg lewat argumen array (tanpa shell), file divalidasi magic bytes, `.calc` tanpa `eval`, guard prompt injection AI (canary + filter keluaran) |
-| Satu proses | PM2 mode fork, 1 instans (SQLite + urutan pesan per pengguna; jangan cluster) |
+| Database | SQLite (better-sqlite3), WAL mode, numbered migrations tracked in `schema_version`, and scheduled backups using SQLite's backup API |
+| Outbound queue | Persisted in SQLite across restarts: send rate limits, exponential-backoff retries, dead-letter handling, and 24-hour window rules |
+| 24-hour window | The bot can send free-form replies only within 24 hours of the user's last message. Bot-initiated messages (reminders, broadcasts) outside the window use **templates**; without a template, messages are held and logged |
+| Opt-in/opt-out | Bot-initiated messages are sent only to users who have run `.start`. `.stop` or the keywords "stop", "berhenti", or "unsubscribe" cancel bot-initiated messages |
+| AI/TTS/STT providers | Configured through `.env` (OpenAI-compatible endpoints such as OpenAI, Groq, OpenRouter, Ollama, etc.). Unconfigured features are disabled with a clear message |
+| Security | HMAC over raw request bodies, secrets only in `.env`, tokens and phone numbers redacted from logs, FFmpeg invoked with argument arrays (no shell), file magic-byte validation, `.calc` without `eval`, and AI prompt-injection guards (canary + output filtering) |
+| Single process | PM2 fork mode, one instance (SQLite + per-user message ordering; do not use cluster mode) |
 
 ---
 
-## 2. Kredensial yang Anda butuhkan
+## 2. Required credentials
 
-| Apa | Dari mana | Isi di `.env` |
+| Credential | Where to get it | `.env` variable |
 |---|---|---|
-| Nomor admin | Nomor WhatsApp Anda (kode negara, tanpa +) | `ADMIN_NUMBERS` |
-| Token API admin | Buat sendiri: `openssl rand -hex 24` | `ADMIN_API_TOKEN` |
+| Admin number | Your WhatsApp number, including country code and without `+` | `ADMIN_NUMBERS` |
+| Admin API token | Generate one with `openssl rand -hex 24` | `ADMIN_API_TOKEN` |
 | Phone Number ID | Meta for Developers → WhatsApp → API Setup | `WA_PHONE_NUMBER_ID` |
-| Access Token **permanen** | Business Settings → System Users → Generate token (izin `whatsapp_business_messaging`, `whatsapp_business_management`) | `WA_ACCESS_TOKEN` |
+| **Permanent** access token | Business Settings → System Users → Generate token (with `whatsapp_business_messaging` and `whatsapp_business_management` permissions) | `WA_ACCESS_TOKEN` |
 | App Secret | App → Settings → Basic | `WA_APP_SECRET` |
-| Verify Token | Karangan Anda sendiri; harus sama dengan yang diisi di Meta | `WA_VERIFY_TOKEN` |
-| Provider AI (opsional) | Gemini, Groq, OpenRouter, OpenAI, atau endpoint kompatibel OpenAI | `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` |
-| STT/TTS (opsional) | Provider kompatibel OpenAI, atau `espeak-ng` lokal untuk TTS | `STT_*`, `TTS_*` |
+| Verify Token | Choose your own; it must match the value configured in Meta | `WA_VERIFY_TOKEN` |
+| AI provider (optional) | Gemini, Groq, OpenRouter, OpenAI, or an OpenAI-compatible endpoint | `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` |
+| STT/TTS (optional) | OpenAI-compatible provider, or local `espeak-ng` for TTS | `STT_*`, `TTS_*` |
 
-Token sementara dari halaman API Setup **kedaluwarsa 24 jam** — jangan dipakai untuk produksi. Buat System User token.
+Temporary tokens from the API Setup page **expire after 24 hours**. Do not use
+them in production; create a System User token instead.
 
 ---
 
-## 3. Instalasi
+## 3. Installation
 
-### 3.1 Windows 10/11 dengan WSL2 (Ubuntu)
+### 3.1 Windows 10/11 with WSL2 (Ubuntu)
 
-1. Buka PowerShell sebagai Administrator: `wsl --install -d Ubuntu` lalu restart, buat user Ubuntu.
-2. Di Ubuntu:
+1. Open PowerShell as Administrator and run `wsl --install -d Ubuntu`. Restart and create an Ubuntu user.
+2. In Ubuntu:
    ```bash
    sudo apt update && sudo apt install -y ffmpeg git curl build-essential python3 espeak-ng
    curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
    sudo apt install -y nodejs
-   node -v   # harus v20 ke atas
+   node -v   # should be v20 or later
    ```
-3. Taruh proyek di **dalam** filesystem Linux (mis. `~/whatsapp-bot`), bukan di `/mnt/c/...` (lambat dan masalah izin file/SQLite).
-4. Instal dan konfigurasi:
+3. Keep the project **inside** the Linux filesystem (for example, `~/whatsapp-bot`), not under `/mnt/c/...` (which can be slower and cause file-permission/SQLite issues).
+4. Install and configure:
    ```bash
    cd ~/whatsapp-bot
    npm install
    cp .env.example .env && chmod 600 .env
-   nano .env                 # isi ADMIN_NUMBERS, ADMIN_API_TOKEN, dst.
-   npm run check             # memeriksa .env, ffmpeg, kredensial Meta
-   npm test                  # opsional: 142 tes
+   nano .env                 # set ADMIN_NUMBERS, ADMIN_API_TOKEN, etc.
+   npm run check             # check .env, ffmpeg, and Meta credentials
+   npm test                  # optional: 142 tests
    ```
-5. **Agar WSL tetap hidup 24/7** (hal yang paling sering terlewat):
-   - Aktifkan systemd di Ubuntu: `sudo nano /etc/wsl.conf` lalu isi
+5. **To keep WSL running 24/7** (a commonly missed step):
+   - Enable systemd in Ubuntu: edit `sudo nano /etc/wsl.conf` and add
      ```
      [boot]
      systemd=true
      ```
-   - Matikan penghentian otomatis VM: di Windows buat/ubah `C:\Users\<nama>\.wslconfig`:
+   - Disable automatic VM shutdown: create or edit `C:\Users\<name>\.wslconfig` in Windows:
      ```
      [wsl2]
      vmIdleTimeout=-1
      ```
-     lalu `wsl --shutdown` di PowerShell dan buka Ubuntu lagi.
-   - Mulai WSL otomatis saat Windows menyala: **Task Scheduler** → Create Task → Trigger *At startup* (atau *At log on*) → Action: program `wsl.exe`, argumen `-d Ubuntu -u <user> -- sleep infinity`; centang *Run whether user is logged on or not*.
-   - Di Pengaturan Daya Windows, atur agar PC **tidak tidur** (Sleep = Never) dan matikan hibernasi bila perlu. Jika PC mati/tidur, bot mati — itu batas fisik, bukan bug.
+     Then run `wsl --shutdown` in PowerShell and reopen Ubuntu.
+   - Start WSL automatically when Windows starts: in **Task Scheduler**, create a task with trigger *At startup* (or *At log on*) and action `wsl.exe -d Ubuntu -u <user> -- sleep infinity`; select *Run whether user is logged on or not*.
+   - In Windows Power settings, prevent the PC from sleeping (Sleep = Never) and disable hibernation if needed. If the PC shuts down or sleeps, the bot stops; this is a hardware limitation, not a bug.
 
 ### 3.2 Linux / VPS
 
-Langkah 2–4 di atas sama (tanpa bagian WSL). Disarankan VPS kecil (1 vCPU / 1–2 GB RAM) bila PC rumah tidak bisa menyala terus.
+Follow steps 2–4 above, skipping the WSL-specific instructions. A small VPS
+(1 vCPU / 1–2 GB RAM) is a good option if your home PC cannot stay on.
 
 ---
 
-## 4. Menjalankan
+## 4. Running the bot
 
-### Coba tanpa Meta (aman, lokal)
+### Try it locally without Meta
 
 ```bash
-npm run chat        # chat di terminal; /as admin untuk jadi admin; /img file.jpg untuk kirim gambar
-npm run simulate    # server HTTP sungguhan + webhook bertanda tangan palsu; 27 skenario
+npm run chat        # chat in the terminal; /as admin to act as admin; /img file.jpg to send an image
+npm run simulate    # real HTTP server + mock signed webhook; 27 scenarios
 ```
 
-### Produksi dengan PM2
+### Production with PM2
 
 ```bash
 sudo npm i -g pm2
 pm2 start ecosystem.config.cjs
 pm2 save
-pm2 startup              # jalankan perintah yang dicetak (butuh systemd di WSL)
+pm2 startup              # run the printed command (requires systemd on WSL)
 pm2 install pm2-logrotate
 pm2 logs wa-bot
 ```
 
-Bot otomatis restart bila crash (jeda naik bertahap) atau memori melewati 700 MB, dan melakukan shutdown rapi (menguras antrean keluar) saat `pm2 stop/restart`.
+The bot restarts automatically after a crash (with increasing delays) or when
+memory exceeds 700 MB. On `pm2 stop/restart`, it shuts down gracefully and drains
+the outbound queue.
 
-### Cloudflare Tunnel (agar Meta bisa menjangkau PC Anda tanpa buka port)
+### Cloudflare Tunnel (let Meta reach your PC without opening a port)
 
 ```bash
-# instal cloudflared: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/
+# install cloudflared: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/
 cloudflared tunnel login
 cloudflared tunnel create wa-bot
-cloudflared tunnel route dns wa-bot bot.domainanda.com
+cloudflared tunnel route dns wa-bot bot.yourdomain.com
 # ~/.cloudflared/config.yml:
 #   tunnel: <ID>
 #   credentials-file: /home/<user>/.cloudflared/<ID>.json
 #   ingress:
-#     - hostname: bot.domainanda.com
+#     - hostname: bot.yourdomain.com
 #       service: http://localhost:3000
 #     - service: http_status:404
-sudo cloudflared service install      # jalan otomatis (systemd)
+sudo cloudflared service install      # start automatically (systemd)
 ```
 
-Tanpa domain sendiri: `cloudflared tunnel --url http://localhost:3000` memberi URL `trycloudflare.com` sementara (berubah tiap dijalankan — hanya untuk uji, bukan 24/7).
+Without your own domain, `cloudflared tunnel --url http://localhost:3000` gives
+you a temporary `trycloudflare.com` URL (it changes each time; use for testing,
+not 24/7 production).
 
 ---
 
-## 5. Menyiapkan Meta (satu kali)
+## 5. Meta Cloud API setup
 
-1. https://developers.facebook.com → Create App → tipe **Business** → tambahkan produk **WhatsApp**.
-2. Hubungkan/buat **WhatsApp Business Account** dan daftarkan nomor. Nomor yang dipakai tidak boleh sedang aktif di aplikasi WhatsApp biasa kecuali memakai fitur *Coexistence* (lihat catatan di bawah).
-3. Buat **System User** → beri aset WABA + izin → generate token permanen → `WA_ACCESS_TOKEN`.
-4. Catat **Phone Number ID** dan **App Secret** → isi `.env`.
-5. Nyalakan bot (`pm2 start …`) dan tunnel, lalu di App → WhatsApp → **Configuration** → Webhook:
-   - Callback URL: `https://bot.domainanda.com/webhook`
-   - Verify token: sama dengan `WA_VERIFY_TOKEN`
-   - Klik *Verify and save*, lalu **subscribe** ke field `messages`.
-6. `npm run check` — jika kredensial benar, ia mencetak nomor dan kualitas akun.
-7. Kirim pesan dari HP Anda ke nomor bot → `.menu`.
+1. Go to https://developers.facebook.com → Create App → choose **Business** → add the **WhatsApp** product.
+2. Connect or create a **WhatsApp Business Account** and register a phone number. The number must not be active in the regular WhatsApp app unless using *Coexistence* (see note below).
+3. Create a **System User**, assign the WABA asset and permissions, then generate a permanent token for `WA_ACCESS_TOKEN`.
+4. Get the **Phone Number ID** and **App Secret**, then add them to `.env`.
+5. Start the bot (`pm2 start …`) and tunnel. In App → WhatsApp → **Configuration** → Webhook:
+   - Callback URL: `https://bot.yourdomain.com/webhook`
+   - Set the verify token to match `WA_VERIFY_TOKEN`.
+   - Click *Verify and save*, then **subscribe** to the `messages` field.
+6. Run `npm run check`. If credentials are valid, it prints the phone number and account quality.
+7. Send a message from your phone to the bot number, then run `.menu`.
 
-**Template pesan** (wajib untuk pengingat/broadcast di luar jendela 24 jam). Buat di WhatsApp Manager → Message templates, kategori *Utility* (pengingat) dan *Marketing* (broadcast), bahasa **Indonesian (id)**, masing-masing **1 variabel**:
+**Message templates** are required for reminders/broadcasts outside the 24-hour
+window. Create them in WhatsApp Manager → Message templates, using the *Utility*
+category for reminders and *Marketing* for broadcasts. Set the language to
+**Indonesian (id)** and use **one variable** in each template:
 
-| Nama (default di `.env`) | Contoh isi | Variabel |
+| Name (default in `.env`) | Example text | Variable |
 |---|---|---|
-| `bot_reminder` | `⏰ Pengingat dari bot: {{1}}. Balas STOP untuk berhenti menerima pesan.` | `{{1}}` = teks pengingat |
-| `bot_broadcast` | `📣 {{1}} — Balas STOP untuk berhenti menerima pesan ini.` | `{{1}}` = isi pengumuman |
+| `bot_reminder` | `⏰ Reminder from the bot: {{1}}. Reply STOP to stop receiving messages.` | `{{1}}` = reminder text |
+| `bot_broadcast` | `📣 {{1}} — Reply STOP to stop receiving these messages.` | `{{1}}` = announcement text |
 
-Template harus berstatus **Approved** sebelum dipakai. Pesan template **berbayar per pesan** menurut tarif Meta, dan Meta dapat menolak template promosi. Tanpa template yang disetujui, pesan di luar jendela 24 jam ditahan (tidak terkirim) dan tercatat — bot tidak mencoba mengakalinya.
+Templates must be **Approved** before use. Template messages are **billed per
+message** according to Meta's rates, and Meta may reject promotional templates.
+Without an approved template, messages outside the 24-hour window are held
+(not sent) and logged; the bot does not try to bypass this restriction.
 
-**Coexistence** (nomor yang sama dipakai di aplikasi WhatsApp Business dan Cloud API): ada, tetapi memerlukan versi aplikasi tertentu, aplikasi harus dibuka berkala, dan sejumlah batasan. Periksa dokumentasi Meta terbaru sebelum bergantung padanya.
+**Coexistence** (using the same number in the WhatsApp Business app and Cloud
+API) is available, but has app-version requirements, may require periodically
+opening the app, and has other limitations. Check Meta's latest documentation
+before relying on it.
 
 ---
 
-## 6. Perintah
+## 6. Commands
 
-Prefix default `.` (ubah di `COMMAND_PREFIX`). Menu dan bantuan dibuat otomatis dari satu registry yang sama.
+The default prefix is `.` (change it with `COMMAND_PREFIX`). The menu and help
+are generated from the same command registry.
 
-**MAIN**
+**GENERAL**
 
-| Perintah | Fungsi | Akses |
+| Command | Description | Access |
 |---|---|---|
-| `.feedback <pesan>` | Kirim masukan atau laporan masalah ke admin | semua |
-| `.help [perintah]` | Bantuan dan detail sebuah perintah | semua |
-| `.info` | Informasi tentang bot | semua |
-| `.lang id\|en` | Atur bahasa balasan bot (id atau en) | semua |
-| `.menu [kategori\|all]` | Tampilkan daftar fitur (dibuat otomatis dari daftar command) | semua |
-| `.owner` | Kontak pemilik/admin bot | semua |
-| `.ping` | Cek apakah bot merespons dan berapa lama pesan Anda sampai | semua |
-| `.quota` | Sisa kuota harian fitur Anda | semua |
-| `.runtime` | Sudah berapa lama bot berjalan | semua |
-| `.status` | Status bot saat ini | semua |
+| `.feedback <message>` | Send feedback or a problem report to the admin | Everyone |
+| `.help [command]` | Show help and details for a command | Everyone |
+| `.info` | Show information about the bot | Everyone |
+| `.lang id\|en` | Set the bot's reply language (Indonesian or English) | Everyone |
+| `.menu [category\|all]` | Show the feature list (generated from the command registry) | Everyone |
+| `.owner` | Show the bot owner/admin contact | Everyone |
+| `.ping` | Check whether the bot responds and how long your message took | Everyone |
+| `.quota` | Show your remaining daily feature quota | Everyone |
+| `.runtime` | Show how long the bot has been running | Everyone |
+| `.status` | Show the current bot status | Everyone |
 
 **AI**
 
-| Perintah | Fungsi | Akses |
+| Command | Description | Access |
 |---|---|---|
-| `.ai <pertanyaan> \| .ai on \| .ai off` | Ngobrol dengan AI (punya memori percakapan). Kirim foto + caption untuk bertanya soal gambar. | semua |
-| `.memory` | Lihat apa yang diingat AI dari percakapan Anda | semua |
-| `.persona <nama> \| .persona custom <gaya> \| .persona custom off` | Pilih kepribadian AI: asisten, guru, penulis, santai (atau gaya kustom) | semua |
-| `.reset` | Hapus memori percakapan AI Anda | semua |
-| `.summarize <teks> \| balas pesan \| kirim PDF` | Rangkum teks panjang, pesan yang dibalas, atau dokumen PDF | semua |
+| `.ai <question> \| .ai on \| .ai off` | Chat with AI, which has conversation memory. Send a photo with a caption to ask about the image. | Everyone |
+| `.memory` | View what the AI remembers from your conversations | Everyone |
+| `.persona <name> \| .persona custom <style> \| .persona custom off` | Choose an AI persona: assistant, teacher, writer, casual, or a custom style | Everyone |
+| `.reset` | Clear your AI conversation memory | Everyone |
+| `.summarize <text> \| reply to a message \| send a PDF` | Summarize long text, a replied-to message, or a PDF document | Everyone |
 
-**STIKER**
+**STICKERS**
 
-| Perintah | Fungsi | Akses |
+| Command | Description | Access |
 |---|---|---|
-| `.sticker [crop\|fit] [teks atas \| teks bawah]` | Ubah gambar/video/GIF jadi stiker. Opsi: `crop` (isi penuh), `fit` (utuh), dan teks atas/bawah | semua |
-| `.toimg (balas stiker)` | Ubah stiker menjadi gambar PNG (stiker animasi: frame pertama) | semua |
-| `.tovideo (balas stiker animasi)` | Ubah stiker animasi menjadi video MP4 | semua |
+| `.sticker [crop\|fit] [top text \| bottom text]` | Turn an image/video/GIF into a sticker. Options: `crop` (fill), `fit` (contain), and top/bottom text | Everyone |
+| `.toimg (reply to a sticker)` | Convert a sticker to a PNG image (first frame for animated stickers) | Everyone |
+| `.tovideo (reply to an animated sticker)` | Convert an animated sticker to an MP4 video | Everyone |
 
 **MEDIA**
 
-| Perintah | Fungsi | Akses |
+| Command | Description | Access |
 |---|---|---|
-| `.compress [ukuran target]` | Kompres gambar atau video (opsional target ukuran, mis. 500kb atau 8mb) | semua |
-| `.format <jpg\|png\|webp\|gif\|avif\|mp3\|ogg\|wav\|m4a\|mp4\|webm>` | Ubah format file. Gambar: jpg png webp gif avif. Audio: mp3 ogg wav m4a. Video: mp4 webm gif (atau ambil audio) | semua |
-| `.mediainfo (kirim/balas file)` | Tampilkan metadata file (tipe asli, ukuran, dimensi, durasi, codec, hash) | semua |
-| `.ocr (gambar + caption, atau balas gambar)` | Baca teks dari gambar | semua |
-| `.qr <teks atau tautan>` | Buat kode QR dari teks atau tautan | semua |
-| `.resize <ukuran>` | Ubah ukuran gambar: 800x600, 800 (lebar), x600 (tinggi), 50%, atau 800x600! (paksa) | semua |
-| `.stt (balas voice note) \| .stt auto on\|off` | Transkripsi voice note/audio menjadi teks. ".stt auto on" = otomatis untuk setiap voice note | semua |
-| `.toaudio (video + caption, atau balas video)` | Ambil audio (MP3) dari sebuah video | semua |
-| `.tts <teks>` | Ubah teks menjadi pesan suara | semua |
+| `.compress [target size]` | Compress an image or video (optional target size, for example, 500kb or 8mb) | Everyone |
+| `.format <jpg\|png\|webp\|gif\|avif\|mp3\|ogg\|wav\|m4a\|mp4\|webm>` | Convert file formats. Images: jpg, png, webp, gif, avif. Audio: mp3, ogg, wav, m4a. Video: mp4, webm, gif (or extract audio) | Everyone |
+| `.mediainfo (send/reply to a file)` | Show file metadata (original type, size, dimensions, duration, codec, hash) | Everyone |
+| `.ocr (image + caption, or reply to an image)` | Read text from an image | Everyone |
+| `.qr <text or URL>` | Generate a QR code from text or a URL | Everyone |
+| `.resize <size>` | Resize an image: 800x600, 800 (width), x600 (height), 50%, or 800x600! (force exact size) | Everyone |
+| `.stt (reply to a voice note) \| .stt auto on\|off` | Transcribe a voice note/audio to text. `.stt auto on` enables automatic transcription for each voice note. | Everyone |
+| `.toaudio (video + caption, or reply to a video)` | Extract audio (MP3) from a video | Everyone |
+| `.tts <text>` | Turn text into a voice message | Everyone |
 
 **TOOLS**
 
-| Perintah | Fungsi | Akses |
+| Command | Description | Access |
 |---|---|---|
-| `.calc <ekspresi> (mis. .calc (12+8)*3/4)` | Kalkulator aman. Mendukung + - * / ^ % ( ), sqrt, sin, cos, log, ln, round, min, max, pi, e | semua |
-| `.convert <jumlah> <dari> <ke> (mis. .convert 10 km mi, .convert 100 usd idr)` | Konversi satuan dan mata uang (kurs dari API yang dikonfigurasi) | semua |
-| `.date [zona waktu]` | Tanggal hari ini (zona bot atau zona lain) | semua |
-| `.note <teks> \| .note list \| .note del <no> \| .note clear` | Catatan pribadi: tambah, lihat, hapus | semua |
-| `.remind <waktu> <pesan> \| .remind list \| .remind del <no>` | Atur pengingat (butuh .start). Waktu: 10m, 2 jam, 17:30, besok 08:00, 2026-12-25 09:00 | semua |
-| `.time [zona waktu]` | Jam sekarang (zona bot atau zona lain, mis. Asia/Tokyo) | semua |
-| `.todo <tugas> \| .todo list \| .todo done <no> \| .todo undo <no> \| .todo del <no> \| .todo clear` | Daftar tugas: tambah, centang, hapus | semua |
-| `.translate [bahasa] <teks> (mis. .translate en selamat pagi)` | Terjemahkan teks (memakai AI). Tanpa kode bahasa: Indonesia <-> Inggris | semua |
-| `.weather <kota>` | Cuaca sekarang dan 3 hari ke depan (Open-Meteo, tanpa API key) | semua |
+| `.calc <expression> (for example, .calc (12+8)*3/4)` | Safe calculator. Supports + - * / ^ % ( ), sqrt, sin, cos, log, ln, round, min, max, pi, e | Everyone |
+| `.convert <amount> <from> <to> (for example, .convert 10 km mi, .convert 100 usd idr)` | Convert units and currencies (exchange rates from the configured API) | Everyone |
+| `.date [time zone]` | Show today's date in the bot's time zone or another time zone | Everyone |
+| `.note <text> \| .note list \| .note del <number> \| .note clear` | Manage private notes: add, list, and delete | Everyone |
+| `.remind <time> <message> \| .remind list \| .remind del <number>` | Set reminders (requires `.start`). Examples: 10m, 2 hours, 17:30, tomorrow 08:00, 2026-12-25 09:00 | Everyone |
+| `.time [time zone]` | Show the current time in the bot's time zone or another time zone, such as Asia/Tokyo | Everyone |
+| `.todo <task> \| .todo list \| .todo done <number> \| .todo undo <number> \| .todo del <number> \| .todo clear` | Manage a to-do list: add, complete, and delete tasks | Everyone |
+| `.translate [language] <text> (for example, .translate en selamat pagi)` | Translate text using AI. Without a language code, translates between Indonesian and English | Everyone |
+| `.weather <city>` | Current weather and a 3-day forecast (Open-Meteo, no API key required) | Everyone |
 
-**PRIVASI**
+**PRIVACY**
 
-| Perintah | Fungsi | Akses |
+| Command | Description | Access |
 |---|---|---|
-| `.deletemydata [kode]` | Hapus semua data Anda: riwayat, memori AI, catatan, tugas, pengingat | semua |
-| `.mydata` | Ekspor semua data Anda yang disimpan bot (file JSON) | semua |
-| `.start` | Setuju menerima pesan yang bot mulai sendiri (pengingat) | semua |
-| `.stop` | Berhenti menerima pesan yang bot mulai sendiri | semua |
+| `.deletemydata [code]` | Delete all your data: history, AI memory, notes, tasks, and reminders | Everyone |
+| `.mydata` | Export all your data stored by the bot as a JSON file | Everyone |
+| `.start` | Opt in to bot-initiated messages, such as reminders | Everyone |
+| `.stop` | Stop receiving bot-initiated messages | Everyone |
 
 **ADMIN**
 
-| Perintah | Fungsi | Akses |
+| Command | Description | Access |
 |---|---|---|
-| `.admin [add\|remove\|list <nomor>]` | Panel admin untuk menambah, menghapus, atau melihat admin | admin |
-| `.ai global on\|off` | Nyalakan/matikan fitur AI untuk semua pengguna | admin |
-| `.autoreply pribadi on\|off\|status` | Nyalakan/matikan auto-reply AI di chat pribadi untuk semua pengguna (di grup: `.autoreply on\|off`) | admin |
-| `.bot on\|off\|status` | Matikan/nyalakan bot di grup ini saja (diam total saat mati) | admin |
-| `.mode <preset> \| .mode custom <panduan> \| .mode list \| .mode reset` | Atur gaya bicara AI bot untuk semua pengguna | admin |
-| `.allow <nomor> \| .allow list` | Izinkan pengguna memakai bot (berlaku saat akses = allowlist). ".allow list" menampilkan daftar | admin |
-| `.backup [list]` | Buat cadangan database sekarang (otomatis harian, simpan 7 hari). ".backup list" menampilkan daftar | admin |
-| `.ban <nomor> [alasan]` | Ban pengguna dari bot | admin |
-| `.broadcast <pesan> \| .broadcast confirm <kode> \| .broadcast cancel` | Kirim pesan ke pengguna yang opt-in (konfirmasi dua langkah, memakai template di luar jendela 24 jam) | admin |
-| `.config` / `.config access open\|allowlist` / `.config cmd <nama> on\|off` / `.config cooldown <nama> <detik>` / `.config level <nama> admin\|user` / `.config reset <nama>` | Lihat atau ubah mode akses, command, cooldown, dan level akses | admin |
-| `.disallow <nomor>` | Cabut izin pengguna | admin |
-| `.errors [jumlah]` | Error terbaru dan pesan dead-letter | admin |
-| `.health` | Kesehatan bot: memori, antrean, provider, koneksi Meta, cadangan terakhir | admin |
-| `.logs [n]` | Tampilkan n baris log terakhir (maks 40; nomor dan token sudah disamarkan) | admin |
-| `.maintenance on\|off` | Nyalakan/matikan mode maintenance (hanya admin yang dilayani) | admin |
-| `.setlimit <fitur> <jumlah\|reset>` | Atur batas harian per pengguna untuk sebuah fitur (0 = tanpa batas, reset = kembali default) | admin |
-| `.stats` | Statistik pesan, pengguna, dan pemakaian fitur | admin |
-| `.unban <nomor>` | Cabut ban pengguna | admin |
+| `.admin [add\|remove\|list <number>]` | Add, remove, or list bot admins | Admin |
+| `.ai global on\|off` | Enable or disable AI for all users | Admin |
+| `.autoreply pribadi on\|off\|status` | Enable/disable private-chat AI auto-replies for everyone (in groups: `.autoreply on\|off`) | Admin |
+| `.bot on\|off\|status` | Disable or re-enable the bot in the current group only | Admin |
+| `.mode <preset> \| .mode custom <instructions> \| .mode list \| .mode reset` | Set the bot's AI style for all users | Admin |
+| `.allow <number> \| .allow list` | Allow a user to use the bot (when access mode is allowlist); `.allow list` shows the list | Admin |
+| `.backup [list]` | Create a database backup (also runs daily; keeps 7 days). `.backup list` shows backups | Admin |
+| `.ban <number> [reason]` | Ban a user from the bot | Admin |
+| `.broadcast <message> \| .broadcast confirm <code> \| .broadcast cancel` | Send a message to opted-in users (two-step confirmation; uses templates outside the 24-hour window) | Admin |
+| `.config` / `.config access open\|allowlist` / `.config cmd <name> on\|off` / `.config cooldown <name> <seconds>` / `.config level <name> admin\|user` / `.config reset <name>` | View or change access mode, commands, cooldowns, and access levels | Admin |
+| `.disallow <number>` | Revoke a user's access | Admin |
+| `.errors [count]` | Show recent errors and dead-letter messages | Admin |
+| `.health` | Show bot health: memory, queue, providers, Meta connection, and latest backup | Admin |
+| `.logs [n]` | Show the last n log lines (max 40; numbers and tokens are redacted) | Admin |
+| `.maintenance on\|off` | Enable or disable maintenance mode (only admins are served) | Admin |
+| `.setlimit <feature> <amount\|reset>` | Set a per-user daily feature limit (0 = unlimited; reset = restore default) | Admin |
+| `.stats` | Show message, user, and feature usage statistics | Admin |
+| `.unban <number>` | Unban a user | Admin |
 
+Additionally, regular text messages (not commands) receive an AI reply if AI is
+configured and enabled. Voice notes are transcribed automatically when
+`.stt auto on` is enabled.
 
-Selain itu: pengguna yang mengirim teks biasa (bukan perintah) dijawab AI bila AI dikonfigurasi dan aktif; voice note otomatis ditranskripsi bila `.stt auto on`.
+### Meta-limited features
 
-### Fitur yang terpengaruh batas Meta
-
-- **Pesan di luar jendela 24 jam** hanya via template yang disetujui (berbayar) → pengingat/broadcast.
-- **Stiker**: WebP 512×512; statis ≤ 100 KB, animasi ≤ 500 KB (bot mengompres sampai muat; bila tidak muat, memberi pesan jelas).
-- **Tombol** maksimal 3, **daftar** maksimal 10 baris — bot memotong tombol berlebih dan menolak daftar >10 baris.
-- **Ukuran media** dibatasi `MAX_DOWNLOAD_MB` (default 25) dan batas Meta per jenis media.
-- **Teks panjang** dipecah per 4000 karakter.
-- **Teks pada stiker animasi** belum didukung (bot memberi tahu dengan jujur).
-
----
-
-## 7. Keamanan & privasi
-
-- Webhook **wajib** bertanda tangan HMAC valid; tanpa `WA_APP_SECRET` semua POST ditolak (503).
-- Rahasia hanya di `.env` (izin 600, tidak masuk git). Log menyamarkan token, kunci API, dan nomor telepon (`6281****789`).
-- Guard AI: teks pengguna dibungkus sebagai data, permintaan membocorkan prompt/`.env`/kunci ditolak sebelum menyentuh provider, jawaban disaring dari canary/rahasia/potongan system prompt.
-- `.mydata` mengekspor data pengguna; `.deletemydata` menghapus (konfirmasi 2 langkah dengan kode sekali pakai).
-- Broadcast: pratinjau → kode konfirmasi → hanya pengguna opt-in, setiap pesan memuat cara berhenti.
-- `/health` dan `/metrics` butuh token admin; header keamanan lewat helmet.
-- Tinjau hasil `npm audit` sebelum deploy dan perbarui dependensi dengan mempertimbangkan perubahan API serta pengujian proyek.
+- **Messages outside the 24-hour window** require an approved (paid) template; this applies to reminders and broadcasts.
+- **Stickers:** WebP, 512×512; static stickers up to 100 KB and animated stickers up to 500 KB. The bot compresses them to fit or reports a clear error.
+- **Buttons:** up to 3. **Lists:** up to 10 rows. Extra buttons are truncated; lists with more than 10 rows are rejected.
+- **Media size** is limited by `MAX_DOWNLOAD_MB` (default 25) and Meta's limits for each media type.
+- **Long text** is split into chunks of up to 4,000 characters.
+- **Text on animated stickers** is not supported; the bot reports this clearly.
 
 ---
 
-## 8. Pemeliharaan
+## 7. Security & privacy
 
-| Tugas | Cara |
+- Webhook requests **must** have a valid HMAC signature; without `WA_APP_SECRET`, all POST requests are rejected (503).
+- Keep secrets only in `.env` (set file permissions to 600; never commit it). Logs redact tokens, API keys, and phone numbers (`6281****789`).
+- AI guard: user text is treated as data; requests to reveal prompts, `.env`, or keys are rejected before reaching the provider; responses are filtered for canaries, secrets, and system-prompt fragments.
+- `.mydata` exports user data; `.deletemydata` deletes it after two-step confirmation with a one-time code.
+- Broadcasts use a preview and confirmation code, go only to opted-in users, and include opt-out instructions in each message.
+- `/health` and `/metrics` require an admin token; security headers are provided by Helmet.
+- Review `npm audit` results before deployment. Update dependencies with API changes and project tests in mind.
+
+---
+
+## 8. Maintenance
+
+| Task | How |
 |---|---|
-| Cadangan | Otomatis (`BACKUP_CRON`, simpan `BACKUP_RETENTION_DAYS`); manual: `npm run backup` atau `.backup` |
-| Pulihkan | Hentikan bot, salin file cadangan di `data/backups/` ke `data/bot.db`, hapus `bot.db-wal`/`-shm`, jalankan lagi |
-| Kesehatan | `.health` (admin), `curl -H "Authorization: Bearer $ADMIN_API_TOKEN" localhost:3000/health` |
-| Log | `logs/bot-YYYY-MM-DD.log` (dihapus otomatis sesuai `LOG_RETENTION_DAYS`), `.logs`, `.errors` |
-| Perbarui | `git pull` / ganti file → `npm install` → `npm test` → `pm2 restart wa-bot` (migrasi DB jalan otomatis) |
-| Alert admin | Token Meta ditolak, memori tinggi, antrean menumpuk, kuota AI 80% → dikirim ke admin (dibatasi agar tidak spam; di luar jendela 24 jam butuh `WA_TEMPLATE_ALERT`) |
+| Backups | Scheduled with `BACKUP_CRON` and retained according to `BACKUP_RETENTION_DAYS`; run manually with `npm run backup` or `.backup` |
+| Restore | Stop the bot, copy a backup from `data/backups/` to `data/bot.db`, delete `bot.db-wal`/`-shm`, then restart |
+| Health | `.health` (admin) or `curl -H "Authorization: Bearer $ADMIN_API_TOKEN" localhost:3000/health` |
+| Logs | `logs/bot-YYYY-MM-DD.log` (automatically deleted according to `LOG_RETENTION_DAYS`), `.logs`, `.errors` |
+| Update | `git pull` / replace files → `npm install` → `npm test` → `pm2 restart wa-bot` (database migrations run automatically) |
+| Admin alerts | Rejected Meta token, high memory, growing queue, or AI quota at 80% are reported to admins (rate-limited to avoid spam; outside the 24-hour window, requires `WA_TEMPLATE_ALERT`) |
 
 ---
 
-## 9. Pemecahan masalah
+## 9. Troubleshooting
 
-| Gejala | Penyebab umum | Solusi |
+| Symptom | Common cause | Solution |
 |---|---|---|
-| `Konfigurasi bot belum lengkap` | `.env` belum diisi | Baca daftar isian yang disebut, lalu `npm run check` |
-| Verifikasi webhook gagal di Meta | Verify token beda / tunnel mati / URL salah | Samakan `WA_VERIFY_TOKEN`; cek `curl https://bot.domain/webhook?hub.mode=subscribe&hub.verify_token=…&hub.challenge=1` |
-| Pesan masuk tapi tidak ada balasan | Webhook belum subscribe `messages`; `WA_APP_SECRET` salah (lihat 401 di log: "tanda tangan tidak valid") | Subscribe field; cek App Secret |
-| Balasan hanya dalam jendela 24 jam | Aturan Meta | Pengguna harus menulis dulu, atau pakai template |
-| Error 131047 | Mengirim di luar jendela 24 jam tanpa template | Pakai template (pengingat/broadcast sudah otomatis) |
-| Error 190 / token ditolak | Token kedaluwarsa/dicabut | Buat System User token permanen; perbarui `.env`; restart |
-| Stiker animasi gagal / terlalu besar | Video terlalu panjang/rumit | Pakai video ≤ 6 detik |
-| OCR gagal pertama kali | Data bahasa belum terunduh (butuh internet sekali) | Pastikan koneksi; atau isi `OCR_LANG_PATH` ke folder `*.traineddata` |
-| `.tts` gagal | `TTS_PROVIDER=espeak` tanpa `espeak-ng`, atau API belum diisi | `sudo apt install espeak-ng` / isi `TTS_*` |
-| Bot mati saat PC tidur / WSL berhenti | Lihat 3.1 poin 5 | `vmIdleTimeout=-1`, Task Scheduler, matikan sleep |
-| `EADDRINUSE` | Port dipakai | Ubah `PORT` atau `lsof -i :3000` |
-| SQLite lambat/terkunci di WSL | Proyek di `/mnt/c` | Pindahkan ke `~/` |
+| Bot configuration is incomplete | `.env` has not been configured | Fill in the required values, then run `npm run check` |
+| Meta webhook verification fails | Verify token mismatch / tunnel is down / incorrect URL | Match `WA_VERIFY_TOKEN`; check `curl https://bot.domain/webhook?hub.mode=subscribe&hub.verify_token=…&hub.challenge=1` |
+| Messages arrive but get no reply | `messages` webhook field is not subscribed; `WA_APP_SECRET` is wrong (look for 401 errors related to invalid or missing signatures) | Subscribe to the field and verify the App Secret |
+| Replies work only within the 24-hour window | Meta policy | Ask the user to message first or use an approved template |
+| Error 131047 | Message sent outside the 24-hour window without a template | Use an approved template (reminders/broadcasts already do this automatically) |
+| Error 190 / token rejected | Token expired or revoked | Create a permanent System User token, update `.env`, and restart |
+| Animated sticker fails or is too large | Video is too long or complex | Try a video of 6 seconds or less |
+| First OCR attempt fails | Language data has not been downloaded yet (requires internet once) | Check the connection or set `OCR_LANG_PATH` to the folder containing `*.traineddata` |
+| `.tts` fails | `TTS_PROVIDER=espeak` but `espeak-ng` is missing, or API settings are incomplete | Run `sudo apt install espeak-ng` or configure `TTS_*` |
+| Bot stops when the PC sleeps / WSL stops | See step 5 in section 3.1 | Set `vmIdleTimeout=-1`, configure Task Scheduler, and disable sleep |
+| `EADDRINUSE` | Port is already in use | Change `PORT` or run `lsof -i :3000` |
+| SQLite is slow or locked in WSL | Project is under `/mnt/c` | Move it into `~/` |
 
 ---
 
-## 10. Batasan yang jujur
+## 10. Limitations and testing
 
-- **Tidak ada jaminan "100% tidak diblokir" atau "100% uptime".** Bot memakai API resmi dan menaati aturan opt-in/jendela 24 jam, yang menurunkan risiko, tetapi kualitas akun, laporan spam pengguna, dan kebijakan Meta di luar kendali bot. Uptime bergantung pada PC/WSL/listrik/internet Anda.
-- **Yang diuji di lingkungan pengembangan** (Linux, tanpa akun Meta): 142 tes vitest + 27 skenario simulator + PM2 restart setelah `kill -9` + shutdown rapi. Adapter Meta diuji terhadap **Graph API palsu** (bentuk permintaan, klasifikasi error, unduh/unggah media), bukan Meta asli.
-- **Belum teruji** (butuh Anda): koneksi ke akun Meta asli (pengiriman nyata, verifikasi webhook nyata, template, kualitas), WSL2 + systemd + Task Scheduler di Windows Anda, PM2 di Windows/WSL, Cloudflare Tunnel, provider AI/STT/TTS sungguhan (diuji dengan server palsu), TTS `espeak-ng` (tidak terpasang di lingkungan uji), unduhan data bahasa OCR pada pemakaian pertama (diuji dengan data lokal). Lihat `docs/CHECKLIST-UJI-MANUAL.md`.
-- Versi Graph API (`v25.0`) dan syarat Meta bisa berubah; cek dokumentasi resmi bila ada galat setelah pembaruan.
-- Teks pada stiker animasi belum didukung.
+- **There is no guarantee of "100% ban-free" operation or "100% uptime."** In Cloud API mode, the bot uses Meta's official API and follows opt-in and 24-hour-window rules, which can reduce risk. Account quality, user spam reports, and Meta policies are outside the bot's control. Uptime depends on your PC/WSL, power, and internet connection.
+- **Tested in the development environment** (Linux, without a Meta account): 142 Vitest tests, 27 simulator scenarios, PM2 restart after `kill -9`, and graceful shutdown. The Meta adapter was tested against a **mock Graph API** (request format, error classification, media upload/download), not Meta itself.
+- **Not yet tested** (requires your environment): connecting to a real Meta account (live sending, webhook verification, templates, account quality), your Windows WSL2 + systemd + Task Scheduler setup, PM2 on Windows/WSL, Cloudflare Tunnel, real AI/STT/TTS providers (tested with a mock server), TTS with `espeak-ng` (not installed in the test environment), and first-time OCR language data downloads (tested with local data). See the [manual test checklist](./docs/CHECKLIST-UJI-MANUAL.md).
+- Graph API version (`v25.0`) and Meta requirements can change; consult the official documentation if issues occur after an update.
+- Text on animated stickers is not supported.
