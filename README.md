@@ -6,6 +6,13 @@ library tidak resmi (Baileys, whatsapp-web.js) dan tidak ada trik penghindar blo
 
 > **Baca dulu bagian [Batasan yang jujur](#batasan-yang-jujur)** — apa yang sudah diuji di sini dan apa yang **belum teruji** (koneksi Meta asli, WSL, PM2 di Windows).
 
+## Lisensi
+
+Hak cipta © 2027 `arka1337x`. Kode di repositori ini tersedia untuk dilihat
+publik saja; tidak ada izin untuk menggunakan, menyalin, mengubah, atau
+mendistribusikannya tanpa izin tertulis. Lihat [LICENSE](./LICENSE). Lisensi
+komponen pihak ketiga tetap berlaku secara terpisah.
+
 ---
 
 ## 0. Mode WhatsApp Web (QR Code, Baileys) — cara tercepat
