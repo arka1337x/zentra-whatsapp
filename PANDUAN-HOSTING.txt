@@ -1,0 +1,34 @@
+NEXORA / ZENTRA - PANDUAN PEMULIHAN HOSTING
+
+1. Upload seluruh ISI ZIP ini ke folder utama /home/container.
+   Pastikan index.js, package.json, src/, scripts/, dan .env.example berada
+   langsung di /home/container, bukan di dalam folder bersarang.
+
+2. Buat file .env dari .env.example (salin isinya), lalu isi:
+   - ADMIN_NUMBERS dengan nomor admin format 62...
+   - DASHBOARD_PASSWORD dengan password baru minimal 8 karakter
+   - ADMIN_API_TOKEN dengan token rahasia baru
+   - AI_API_KEY dengan API key Google AI Studio
+   Jangan bagikan .env.
+
+3. Bot utama memakai src/app.js. Di Bot-Hosting > Settings > Startup,
+   set Entry file / STARTUP_FILE ke: src/app.js
+   Jangan gunakan index.js sebagai entry file; index.js bukan entry aplikasi.
+
+4. Start command gunakan command default panel yang menjalankan:
+   cd /home/container && if [ -f package.json ]; then npm install --no-fund --no-audit; fi && exec node ${STARTUP_FILE}
+   Jika panel sudah mengisi command otomatis, jangan ubah selain Entry file.
+
+5. Jangan menghapus folder data/ jika ada. Folder itu berisi database dan
+   sesi WhatsApp. Paket ini tidak menyertakan data pribadi lama.
+
+6. Perbaikan password: jika DASHBOARD_PASSWORD di .env terisi, password itu
+   sekarang selalu menjadi acuan utama meskipun database menyimpan hash lama.
+
+AI Gemini:
+AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+AI_MODEL=gemini-2.5-flash
+AI_API_KEY=API_KEY_GEMINI_ANDA
+
+PENTING: Paket ini memulihkan source code aplikasi. File .env dan folder data
+lama sengaja tidak disertakan agar rahasia dan data sesi tidak tertimpa.
