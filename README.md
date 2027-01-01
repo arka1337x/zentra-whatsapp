@@ -1,10 +1,51 @@
-# WhatsApp Bot 24/7 (WhatsApp Business Cloud API resmi)
+# Zentra WhatsApp Bot
 
-Bot WhatsApp multifungsi: AI chat, stiker, konversi media, OCR, suara, pengingat, dan alat bantu harian.
-Berjalan di Node.js (ESM), memakai **WhatsApp Business Cloud API resmi dari Meta**. Tidak memakai
-library tidak resmi (Baileys, whatsapp-web.js) dan tidak ada trik penghindar blokir.
+Bot WhatsApp modular berbasis Node.js untuk AI, media, game, pengingat, dan
+berbagai alat bantu harian. Mendukung **WhatsApp Business Cloud API resmi dari
+Meta**, **WhatsApp Web melalui Baileys**, serta mode console untuk pengembangan.
 
-> **Baca dulu bagian [Batasan yang jujur](#batasan-yang-jujur)** — apa yang sudah diuji di sini dan apa yang **belum teruji** (koneksi Meta asli, WSL, PM2 di Windows).
+[![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![License: All Rights Reserved](https://img.shields.io/badge/license-All%20Rights%20Reserved-red)](./LICENSE)
+
+> **Penting:** Baileys adalah library tidak resmi; penggunaan mode tersebut dapat
+menimbulkan risiko pembatasan akun WhatsApp. Jika membutuhkan integrasi resmi,
+gunakan mode Cloud API. [Baca batasan dan hal yang belum diuji](#10-batasan-yang-jujur).
+
+## Pilih mode
+
+| Mode | Cocok untuk | Catatan |
+|---|---|---|
+| `baileys` | Mencoba bot lewat WhatsApp Web dan QR | Tidak resmi; ada risiko pembatasan akun |
+| `cloud` | Penggunaan melalui WhatsApp Business Platform | Perlu akun Meta, kredensial, webhook publik, dan template untuk pesan di luar jendela 24 jam |
+| `console` | Mengembangkan dan mencoba fitur secara lokal | Tidak terhubung ke WhatsApp |
+
+## Fitur utama
+
+- **AI:** chat dengan memori, persona, rangkuman, terjemahan, serta dukungan endpoint kompatibel OpenAI.
+- **Media:** stiker, konversi dan kompresi file, resize gambar, OCR, STT, TTS, dan QR.
+- **Produktivitas:** pengingat, catatan, daftar tugas, cuaca, kalkulator, dan konversi.
+- **Interaksi:** game, perintah admin, mode akses, kuota, dan auto-reply.
+- **Operasional:** dashboard, SQLite, antrean pesan, pencadangan, rate limit, log, dan pemeriksaan kesehatan.
+- **Privasi:** opt-in/opt-out, ekspor data, serta permintaan penghapusan data pengguna.
+
+## Daftar isi
+
+- [Mulai cepat: WhatsApp Web](#mulai-cepat-whatsapp-web-baileys)
+- [Arsitektur](#1-arsitektur-dan-desain)
+- [Kredensial](#2-kredensial-yang-anda-butuhkan)
+- [Instalasi](#3-instalasi)
+- [Menjalankan](#4-menjalankan)
+- [Menyiapkan Meta Cloud API](#5-menyiapkan-meta-satu-kali)
+- [Perintah bot](#6-perintah)
+- [Keamanan dan privasi](#7-keamanan--privasi)
+- [Pemeliharaan](#8-pemeliharaan)
+- [Pemecahan masalah](#9-pemecahan-masalah)
+- [Batasan dan pengujian](#10-batasan-yang-jujur)
+- [Lisensi](#lisensi)
+
+> Sebelum deploy, baca [keamanan dan privasi](#7-keamanan--privasi) serta
+[batasan dan pengujian](#10-batasan-yang-jujur), terutama bagian yang membutuhkan
+kredensial atau akun Meta sungguhan.
 
 ## Lisensi
 
@@ -15,16 +56,21 @@ komponen pihak ketiga tetap berlaku secara terpisah.
 
 ---
 
-## 0. Mode WhatsApp Web (QR Code, Baileys) — cara tercepat
+## Mulai cepat: WhatsApp Web (Baileys)
 
 Hubungkan bot ke WhatsApp Anda lewat QR seperti WhatsApp Web, tanpa Meta Cloud API.
 
 ```bash
 npm install
-cp .env.example .env      # isi ADMIN_NUMBERS dan ADMIN_API_TOKEN (min. 16 karakter); ADAPTER=baileys
+cp .env.example .env
 npm run check
 npm start
 ```
+
+Sebelum menjalankan `npm run check`, isi setidaknya `ADMIN_NUMBERS` dan
+`ADMIN_API_TOKEN` di `.env`. Untuk Windows PowerShell, salin file contoh dengan
+`Copy-Item .env.example .env`. Jangan pernah commit atau membagikan `.env`.
+
 1. Buka **http://localhost:3000/dashboard** dan masuk dengan password dashboard (`npm run password` atau `DASHBOARD_PASSWORD` di `.env`; jika keduanya kosong, pakai `ADMIN_API_TOKEN`).
 2. Klik **Hubungkan WhatsApp** → QR muncul (diperbarui otomatis; QR kedaluwarsa tidak pernah ditampilkan).
 3. HP: WhatsApp › Perangkat tertaut › Tautkan perangkat › pindai QR.
@@ -44,9 +90,13 @@ Catatan:
 - Server hanya bind ke `127.0.0.1` (ubah dengan `HOST`). Folder `data/wa-session/` berisi kunci akun: jangan dibagikan atau di-commit.
 - **Risiko:** Baileys adalah library tidak resmi; WhatsApp dapat membatasi/memblokir nomor yang dipakai bot, terutama untuk broadcast massal. Gunakan nomor cadangan dan `OUTBOX_RATE_PER_SEC` kecil.
 
-## 1. Arsitektur (Tahap 1)
+## 1. Arsitektur dan desain
 
-### Alur pesan
+### Alur pesan Cloud API
+
+Diagram ini menunjukkan jalur WhatsApp Business Cloud API. Mode Baileys menerima
+pesan lewat koneksi WhatsApp Web, sedangkan mode console berjalan lokal tanpa
+koneksi WhatsApp.
 
 ```
  Pengguna WhatsApp
@@ -81,7 +131,7 @@ src/
   bootstrap.js        perakit dependensi (createApp)
   server.js           Express + helmet, /health & /metrics (token admin), webhook
   config/             env.js (validasi zod, pesan error jelas), constants.js
-  adapters/           adapter.js (antarmuka), cloudApi.js (Meta), console.js (simulasi)
+  adapters/           adapter.js (antarmuka), baileys/, cloudApi.js (Meta), console.js
   webhook/            verifySignature.js, parse.js, routes.js
   middleware/         optin, maintenance, auth, rateLimit, cooldown, quotaCheck
   handlers/           messageHandler (pipeline), mediaHandler, context
@@ -101,7 +151,7 @@ ecosystem.config.cjs  konfigurasi PM2
 | Database | SQLite (better-sqlite3), mode WAL, migrasi bernomor dengan tabel `schema_version`, pencadangan terjadwal memakai API backup SQLite |
 | Antrean keluar | Disimpan di SQLite (tahan restart): rate limit kirim, retry exponential backoff, dead-letter, penanganan jendela 24 jam |
 | Jendela 24 jam | Bot hanya membalas bebas dalam 24 jam sejak pesan terakhir pengguna. Pesan yang dimulai bot (pengingat, broadcast) di luar jendela otomatis dikirim sebagai **template**; tanpa template pesan ditahan dan dicatat |
-| Opt-in/opt-out | Pesan yang dimulai bot hanya ke pengguna yang `.start`. `.stop`, atau kata "stop"/"berhenti"/"unsubscribe", langsung membatalkan semua pesan inisiatif bot |
+| Opt-in/opt-out | Pesan yang dimulai bot hanya ke pengguna yang sudah `.start`. Perintah `.stop` atau kata "stop"/"berhenti"/"unsubscribe" membatalkan pesan inisiatif bot |
 | Penyedia AI/TTS/STT | Dipasang lewat `.env` (endpoint kompatibel OpenAI: OpenAI, Groq, OpenRouter, Ollama, dll.). Tanpa konfigurasi, fitur itu mati dengan pesan jelas |
 | Keamanan | HMAC pada raw body, kata sandi/kunci hanya di `.env`, log menyamarkan token & nomor telepon, FFmpeg lewat argumen array (tanpa shell), file divalidasi magic bytes, `.calc` tanpa `eval`, guard prompt injection AI (canary + filter keluaran) |
 | Satu proses | PM2 mode fork, 1 instans (SQLite + urutan pesan per pengguna; jangan cluster) |
@@ -270,7 +320,7 @@ Prefix default `.` (ubah di `COMMAND_PREFIX`). Menu dan bantuan dibuat otomatis 
 
 | Perintah | Fungsi | Akses |
 |---|---|---|
-| `.sticker [crop\|fit] [teks atas \| teks bawah]` | Ubah gambar/video/GIF jadi stiker. Opsi: crop (isi penuh), fit (utuh), teks atas | bawah | semua |
+| `.sticker [crop\|fit] [teks atas \| teks bawah]` | Ubah gambar/video/GIF jadi stiker. Opsi: `crop` (isi penuh), `fit` (utuh), dan teks atas/bawah | semua |
 | `.toimg (balas stiker)` | Ubah stiker menjadi gambar PNG (stiker animasi: frame pertama) | semua |
 | `.tovideo (balas stiker animasi)` | Ubah stiker animasi menjadi video MP4 | semua |
 
@@ -315,7 +365,7 @@ Prefix default `.` (ubah di `COMMAND_PREFIX`). Menu dan bantuan dibuat otomatis 
 
 | Perintah | Fungsi | Akses |
 |---|---|---|
-| `.admin [add\|remove\|list <nomor>]` | Panel admin; juga .admin add|remove <nomor> dan .admin list | admin |
+| `.admin [add\|remove\|list <nomor>]` | Panel admin untuk menambah, menghapus, atau melihat admin | admin |
 | `.ai global on\|off` | Nyalakan/matikan fitur AI untuk semua pengguna | admin |
 | `.autoreply pribadi on\|off\|status` | Nyalakan/matikan auto-reply AI di chat pribadi untuk semua pengguna (di grup: `.autoreply on\|off`) | admin |
 | `.bot on\|off\|status` | Matikan/nyalakan bot di grup ini saja (diam total saat mati) | admin |
@@ -324,7 +374,7 @@ Prefix default `.` (ubah di `COMMAND_PREFIX`). Menu dan bantuan dibuat otomatis 
 | `.backup [list]` | Buat cadangan database sekarang (otomatis harian, simpan 7 hari). ".backup list" menampilkan daftar | admin |
 | `.ban <nomor> [alasan]` | Ban pengguna dari bot | admin |
 | `.broadcast <pesan> \| .broadcast confirm <kode> \| .broadcast cancel` | Kirim pesan ke pengguna yang opt-in (konfirmasi dua langkah, memakai template di luar jendela 24 jam) | admin |
-| `.config \| .config access open\|allowlist \| .config cmd <nama> on\|off \| .config cooldown <nama> <detik> \| .config level <nama> admin\|user \| .config reset <nama>` | Lihat/ubah pengaturan: mode akses, aktif/nonaktif command, cooldown, level akses | admin |
+| `.config` / `.config access open\|allowlist` / `.config cmd <nama> on\|off` / `.config cooldown <nama> <detik>` / `.config level <nama> admin\|user` / `.config reset <nama>` | Lihat atau ubah mode akses, command, cooldown, dan level akses | admin |
 | `.disallow <nomor>` | Cabut izin pengguna | admin |
 | `.errors [jumlah]` | Error terbaru dan pesan dead-letter | admin |
 | `.health` | Kesehatan bot: memori, antrean, provider, koneksi Meta, cadangan terakhir | admin |
@@ -356,7 +406,7 @@ Selain itu: pengguna yang mengirim teks biasa (bukan perintah) dijawab AI bila A
 - `.mydata` mengekspor data pengguna; `.deletemydata` menghapus (konfirmasi 2 langkah dengan kode sekali pakai).
 - Broadcast: pratinjau → kode konfirmasi → hanya pengguna opt-in, setiap pesan memuat cara berhenti.
 - `/health` dan `/metrics` butuh token admin; header keamanan lewat helmet.
-- `npm audit` melaporkan 1 temuan pada `zod` (memori pada koleksi sangat besar). Bot hanya memakai zod untuk memvalidasi `.env` dan metadata command, bukan input pengguna, sehingga risikonya rendah; zod ditahan di 3.x karena 4.x mengubah API.
+- Tinjau hasil `npm audit` sebelum deploy dan perbarui dependensi dengan mempertimbangkan perubahan API serta pengujian proyek.
 
 ---
 
