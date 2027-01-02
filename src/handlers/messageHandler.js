@@ -111,6 +111,12 @@ export function createMessageHandler(app) {
       mctx.eff = registry.effective(parsed.command, repos);
     }
 
+    // Saat fitur umum grup mati, perintah AI dan pengaturan auto-reply tetap tersedia.
+    // Pesan biasa tetap masuk jalur AI; fallback menu/petunjuk diblokir di bawah.
+    const groupFeaturesEnabled = !msg.isGroup || repos.settings.getBool('bot_features_groups', true);
+    if (!groupFeaturesEnabled && parsed?.command
+      && parsed.command.category !== 'AI' && parsed.command.name !== 'autoreply') return;
+
     // --- gerbang umum ---
     if (await runMiddleware(mctx, [banCheck, maintenanceCheck, allowlistCheck])) return;
 
@@ -161,6 +167,8 @@ export function createMessageHandler(app) {
         if (await runMiddleware(mctx, [commandAccessCheck, cooldownCheck, quotaCheck])) return;
         return execute(mctx, ai);
       }
+      // Fitur umum grup mati: AI otomatis/mention di atas tetap berjalan, fallback lainnya berhenti.
+      if (!groupFeaturesEnabled) return;
       if (MEDIA_TYPES.has(msg.type) && !text) {
         if (!isFirst) mctx.reply(mctx.t('media_hint'));
         return;
